@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Album Hương Lan Studio</title>
+<meta name="claude:search" content="Album ảnh cưới lật trang (flipbook) của Hương Lan Studio. Người xem lật 6 trang ảnh: ngoại cảnh hoàng hôn, hậu trường, phông lụa xanh và voan cưới. Trang trắng khổ dọc, ảnh bo góc.">
+<style>
+/* VOICE elegant  IDEA a printed photobook on a table  PICTURE the book itself  COLOUR white pages, soft grey ground  LAYOUT book fills the screen, controls below */
+:root{color-scheme:light dark;--bg:light-dark(#efefef,#1d1d1d);--ink:light-dark(#222,#eee)}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px 8px 0;transition:transform .5s}
+.page{background:#fff;overflow:hidden}.page img{width:100%;height:100%;display:block;object-fit:contain}
+nav{flex:none;height:60px;display:flex;align-items:center;justify-content:center;gap:8px}button{width:48px;height:44px;border:0;border-radius:10px;background:none;color:inherit;font-size:24px;cursor:pointer}button:hover{background:#8883}button:disabled{opacity:.25}button:focus-visible{outline:2px solid}#n{min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
+</style></head><body><main id="stage"></main><nav><button id="prev" aria-label="Trang trước">‹</button><span id="n" aria-live="polite">1 / 6</span><button id="next" aria-label="Trang sau">›</button><button id="fs" aria-label="Toàn màn hình">⛶</button></nav>
+<script src="page-flip.js"></script>
+<script>{
+const N=6,$=i=>document.getElementById(i),stage=$('stage');
+const alt=['Bìa album ảnh cưới','Ngoại cảnh hoàng hôn','Hậu trường hoàng hôn','Concept phông lụa xanh','Lụa xanh và voan cưới','Bìa sau'];
+let book,cur=0,two,size='';
+function build(){
+ const W=innerWidth-16,H=innerHeight-76,t=W>H*.8;
+ let h=H,w=h*9/16;const max=t?W/2:W;if(w>max){w=max;h=w*16/9}
+ w=Math.floor(w);h=Math.floor(h);const k=w+'x'+h+t;if(k===size)return;size=k;two=t;
+ if(book)book.destroy();stage.textContent='';
+ const el=document.createElement('div');el.style.width=(t?2*w:w)+'px';stage.append(el);
+ for(let i=1;i<=N;i++){const d=document.createElement('div');d.className='page';const m=new Image();m.src='pages/'+i+'.jpg';m.alt=alt[i-1];m.draggable=false;d.append(m);el.append(d)}
+ book=new St.PageFlip(el,{width:w,height:h,size:'fixed',showCover:true,usePortrait:!t,maxShadowOpacity:.35,flippingTime:matchMedia('(prefers-reduced-motion:reduce)').matches?1:800,startPage:cur,mobileScrollSupport:false});
+ book.on('flip',e=>{cur=e.data;ui()});book.loadFromHTML(el.querySelectorAll('.page'));ui();
+}
+function ui(){const mid=two&&cur>0&&cur<N-1;$('n').textContent=(mid?(cur+1)+'–'+(cur+2):cur+1)+' / '+N;$('prev').disabled=cur<=0;$('next').disabled=cur>=(mid?N-2:N-1);
+ stage.style.transform=two?(cur===0?'translateX(-'+parseInt(size)/2+'px)':cur>=N-1?'translateX('+parseInt(size)/2+'px)':''):''}
+$('prev').onclick=()=>book.flipPrev();$('next').onclick=()=>book.flipNext();
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')book.flipNext();if(e.key==='ArrowLeft')book.flipPrev()});
+$('fs').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();p?.catch(()=>{})};if(!document.fullscreenEnabled)$('fs').hidden=true;
+let tm;addEventListener('resize',()=>{clearTimeout(tm);tm=setTimeout(build,150)});build();
+}</script></body></html>
